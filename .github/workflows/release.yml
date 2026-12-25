@@ -1,0 +1,246 @@
+name: Build and Release MaixCAM2 App
+
+# 触发方式：
+#   1) 推送版本 tag（如 v1.0.1）→ 自动打包并创建/更新 Release
+#   2) 在 Actions 页面手动运行（可指定 tag、是否预发布、是否附带离线 ASR 模型）
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag（例如 v1.0.1，不存在时会基于当前提交自动创建）"
+        required: true
+        type: string
+      prerelease:
+        description: "标记为预发布（Pre-release）"
+        required: false
+        default: false
+        type: boolean
+      include_asr_model:
+        description: "同时上传离线 ASR 模型包（约 75MB，作为独立资产，不打进应用 zip）"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build MaixCAM2 app package and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            TAG="$REF_NAME"
+            # tag 中带 - 后缀（如 v1.0.2-beta.1）自动视为预发布
+            if [[ "$TAG" == *-* ]]; then PRE="true"; else PRE="false"; fi
+          else
+            TAG="$INPUT_TAG"
+            PRE="${INPUT_PRERELEASE:-false}"
+          fi
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          if [ -z "$TAG" ]; then
+            echo "::error::缺少 Release tag（手动触发请填写 tag，例如 v1.0.1）"
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::非法 tag：$TAG（只允许字母、数字、点、下划线、短横线）"
+            exit 1
+          fi
+          APP_VERSION="$(awk -F: '/^version:/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' app_entry/app.yaml)"
+          {
+            echo "tag=$TAG"
+            echo "app_version=$APP_VERSION"
+            echo "prerelease=$PRE"
+          } >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG app_version=$APP_VERSION prerelease=$PRE"
+
+      - name: Syntax check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile *.py app_entry/main.py assets/render_icon.py
+          bash -n scripts/fetch_asr_model.sh
+          echo "syntax ok"
+
+      - name: Build MaixCAM2 app package
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python build_app.py
+
+          # 校验应用包：顶层目录 manual_assistant/，必需的入口与资源齐全，且不夹带凭据/数据/模型
+          python - <<'PY'
+          import zipfile
+
+          zip_path = "dist/manual_assistant_app.zip"
+          with zipfile.ZipFile(zip_path) as z:
+              names = set(z.namelist())
+          required = {
+              "manual_assistant/main.py",
+              "manual_assistant/app.yaml",
+              "manual_assistant/config.py",
+              "manual_assistant/manual_assistant_ui.py",
+              "manual_assistant/voice_engine.py",
+              "manual_assistant/web_admin.py",
+              "manual_assistant/assets/icon.png",
+              "manual_assistant/assets/admin.html",
+              "manual_assistant/assets/voice_ref.wav",
+          }
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit("应用包缺少文件: %s" % missing)
+          forbidden = [n for n in names if any(k in n for k in (
+              "api_key", "api_config.json", "links.json", "model.int8.onnx",
+              "__pycache__", ".pyc", "manuals/", "photos/", "manual_images/"))]
+          if forbidden:
+              raise SystemExit("应用包包含不应分发的内容: %s" % forbidden)
+          print("app zip ok: %d files" % len(names))
+          PY
+
+          mv dist/manual_assistant_app.zip "dist/manual_assistant_app-${TAG}-maixcam2.zip"
+          ls -lh dist/
+
+      - name: Bundle offline ASR model (optional)
+        if: github.event_name == 'push' || inputs.include_asr_model
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL="sherpa-onnx-paraformer-zh-small-2024-03-09"
+          URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${MODEL}.tar.bz2"
+          echo "Downloading $URL"
+          curl -L --fail --retry 3 --retry-delay 3 -o "/tmp/${MODEL}.tar.bz2" "$URL"
+          tar -xjf "/tmp/${MODEL}.tar.bz2" -C /tmp
+
+          mkdir -p asr_bundle/asr_model
+          cp "/tmp/${MODEL}/model.int8.onnx" asr_bundle/asr_model/model.int8.onnx
+          cp "/tmp/${MODEL}/tokens.txt" asr_bundle/asr_model/tokens.txt
+
+          # 与开发机一致的 MD5，防止上游模型被替换
+          echo "ed162f25742c8480bf453125d8ba49fc  asr_bundle/asr_model/model.int8.onnx" | md5sum -c -
+          echo "cd06b92856de843845c0e4ea71ff6316  asr_bundle/asr_model/tokens.txt" | md5sum -c -
+
+          tar -czf "dist/asr_model-${MODEL}.tar.gz" -C asr_bundle asr_model
+          ls -lh dist/
+
+      - name: Generate checksums and release notes
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          APP_VERSION: ${{ steps.meta.outputs.app_version }}
+        run: |
+          set -euo pipefail
+          (
+            cd dist
+            FILES=(manual_assistant_app-*.zip)
+            if compgen -G "asr_model-*.tar.gz" > /dev/null; then
+              FILES+=(asr_model-*.tar.gz)
+            fi
+            sha256sum "${FILES[@]}" > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+
+          cat > release_notes.md <<EOF
+          ## 知物 - 说明书助手 ${TAG} · MaixCAM2 安装包
+
+          应用版本 \`${APP_VERSION}\`，适用于松果 CAM AI 开发板（MaixCAM2，Python 3.13 / MaixPy）。
+
+          ### 资产说明
+
+          - \`manual_assistant_app-${TAG}-maixcam2.zip\`：可直接安装的应用包（顶层目录 \`manual_assistant/\`）；不含 API Key、运行数据与离线 ASR 模型。
+          - \`asr_model-*.tar.gz\`（如本页提供）：可选离线语音识别模型（sherpa-onnx Paraformer-zh-small int8），用于所有输入框的本地语音转写。
+          - \`SHA256SUMS.txt\`：以上文件的 SHA-256 校验值。
+
+          ### 安装到 MaixCAM2
+
+          \`\`\`bash
+          # 1. 上传并解压应用包（<device_ip> 替换为设备 IP）
+          scp manual_assistant_app-${TAG}-maixcam2.zip root@<device_ip>:/maixapp/apps/
+          ssh root@<device_ip> "cd /maixapp/apps && unzip -o manual_assistant_app-${TAG}-maixcam2.zip && python /maixapp/apps/gen_app_info.py"
+          # 设备没有 unzip 时可用：
+          # ssh root@<device_ip> "python3 -c \"import zipfile; zipfile.ZipFile('/maixapp/apps/manual_assistant_app-${TAG}-maixcam2.zip').extractall('/maixapp/apps')\" && python /maixapp/apps/gen_app_info.py"
+
+          # 2. 配置个人 API Key（在 https://platform.modelbest.cn/ 申请，不要使用设备扫码绑定的凭证）
+          printf '%s\n' '<你的-MAP-个人-API-Key>' > api_key.txt
+          scp api_key.txt root@<device_ip>:/maixapp/apps/manual_assistant/
+          ssh root@<device_ip> "chmod 600 /maixapp/apps/manual_assistant/api_key.txt"
+
+          # 3. （可选，启用离线语音输入）上传并解压离线 ASR 模型（本页提供 asr_model-*.tar.gz 时）
+          scp asr_model-*.tar.gz root@<device_ip>:/maixapp/apps/
+          ssh root@<device_ip> "tar xzf /maixapp/apps/asr_model-*.tar.gz -C /maixapp/apps/manual_assistant"
+          \`\`\`
+
+          安装完成后在设备桌面点击「**知物 - 说明书助手**」图标启动；PC 浏览器访问 \`http://<device_ip>:18766/\` 打开管理台。
+
+          > 首次安装若桌面未出现图标，执行 \`ssh root@<device_ip> "python /maixapp/apps/gen_app_info.py"\`，必要时重启设备。
+          > 更新版本前请先退出正在运行的应用，并备份应用目录下的 \`manuals/\`、\`photos/\`、\`manual_images/\`、\`links.json\`、\`api_key.txt\`。
+
+          ### 校验和
+
+          \`\`\`text
+          $(cat dist/SHA256SUMS.txt)
+          \`\`\`
+          EOF
+          cat release_notes.md
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          ASSETS=(dist/manual_assistant_app-*.zip dist/SHA256SUMS.txt)
+          if compgen -G "dist/asr_model-*.tar.gz" > /dev/null; then
+            ASSETS+=(dist/asr_model-*.tar.gz)
+          fi
+          TITLE="知物 - 说明书助手 ${TAG}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，仅更新资产与说明"
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            if [ "$PRERELEASE" = "true" ]; then
+              gh release edit "$TAG" --title "$TITLE" --notes-file release_notes.md --prerelease
+            else
+              gh release edit "$TAG" --title "$TITLE" --notes-file release_notes.md --prerelease=false
+            fi
+          else
+            if [ "$PRERELEASE" = "true" ]; then
+              gh release create "$TAG" "${ASSETS[@]}" \
+                --title "$TITLE" --notes-file release_notes.md \
+                --target "$GITHUB_SHA" --prerelease
+            else
+              gh release create "$TAG" "${ASSETS[@]}" \
+                --title "$TITLE" --notes-file release_notes.md \
+                --target "$GITHUB_SHA"
+            fi
+          fi
