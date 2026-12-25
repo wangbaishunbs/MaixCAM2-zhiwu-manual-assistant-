@@ -1,0 +1,13 @@
+{
+  "_comment": "复制为应用目录下的 api_config.json 即可覆盖默认配置；所有字段均可省略。不要提交真实 api_config.json。",
+  "base": "https://api.modelbest.cn/v1",
+  "chat_model": "MiniCPM-V-4.7-35B-A3B",
+  "vision_model": "MiniCPM-V-4.7-35B-A3B",
+  "realtime_model": "minicpm-o5-realtime",
+  "tts_model": "VoxCPM2",
+  "web_admin_port": 18766,
+  "admin_token": "",
+  "manual_http_port": 18765,
+  "product_auto_match": true,
+  "confirm_shot": false
+}

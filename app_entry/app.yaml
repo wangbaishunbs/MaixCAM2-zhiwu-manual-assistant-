@@ -1,0 +1,7 @@
+id: manual_assistant
+name: Zhiwu - Manual Assistant
+name[zh]: 知物 - 说明书助手
+version: 1.0.1
+icon: assets/icon.png
+desc: Scan product manuals or import e-manuals, take product photos, and ask questions answered from the manual.
+desc[zh]: 扫描说明书或导入电子说明书，拍摄产品照片；提问产品功能时从说明书中检索答案。

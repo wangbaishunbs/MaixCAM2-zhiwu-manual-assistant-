@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松果CAM · 说明书管理台</title>
+<style>
+:root{
+  --bg:#f3f6fb; --card:#ffffff; --ink:#162234; --dim:#64748b;
+  --line:#dbe3f0; --blue:#3b7ddd; --blue-soft:#eaf2ff;
+  --green:#16a878; --green-soft:#e7f8f2; --red:#dc4c53; --red-soft:#fdeef0;
+  --nav:#101c30; --shadow:0 2px 12px rgba(20,40,80,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{background:var(--nav);color:#e8eef9;padding:14px 22px;display:flex;
+  align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+header .badge{background:#1e3152;border:1px solid #2e4872;color:#b7cbe9;
+  border-radius:6px;padding:3px 9px;font-size:12px}
+header .spacer{flex:1}
+header button{background:#22385c;color:#dce8fa;border:1px solid #3a5785;
+  border-radius:7px;padding:6px 12px;cursor:pointer;font-size:13px}
+header button:hover{background:#2d4872}
+.wrap{max-width:1440px;margin:18px auto;padding:0 18px;display:grid;
+  grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;gap:8px;font-weight:600}
+.card-h .sub{font-weight:400;color:var(--dim);font-size:12px;margin-left:auto}
+.card-b{padding:14px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;
+  padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:#b7c8e4;background:#f8fbff}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:#2f6cc9}
+.btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.danger{color:var(--red);border-color:#f3c8cc}
+.btn.danger:hover{background:var(--red-soft)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=password],textarea,select{
+  font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;
+  padding:7px 10px;background:#fff;outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.mic-anchor{position:relative;display:block;flex:1;min-width:0}
+.mic-anchor input,.mic-anchor textarea{padding-right:38px}
+.mic-btn{position:absolute;right:5px;top:5px;border:1px solid var(--line);background:#f6f9ff;
+  border-radius:6px;padding:2px 6px;font-size:14px;line-height:1.3;cursor:pointer;color:var(--ink)}
+.mic-btn:hover{background:var(--blue-soft);border-color:var(--blue)}
+.mic-btn.recording{background:#e5484d;color:#fff;border-color:#e5484d;animation:mic-pulse 1s infinite}
+.mic-btn:disabled{opacity:.4;cursor:not-allowed}
+@keyframes mic-pulse{50%{box-shadow:0 0 0 4px rgba(229,72,77,.25)}}
+.wysiwyg-bar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;
+  padding:6px 8px;border:1px solid var(--line);border-bottom:none;
+  border-radius:8px 8px 0 0;background:#f7faff}
+.wysiwyg-bar button{border:1px solid transparent;background:transparent;
+  color:var(--ink);border-radius:5px;min-width:28px;height:27px;padding:0 7px;
+  cursor:pointer;font-size:13px}
+.wysiwyg-bar button:hover{background:var(--blue-soft);border-color:#c9ddfa;color:var(--blue)}
+.wysiwyg-bar button.recording{background:#e5484d;color:#fff;border-color:#e5484d}
+.wysiwyg-bar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.wysiwyg-bar .mode{margin-left:auto;font-size:12px;color:var(--dim);padding-right:4px}
+.wysiwyg{min-height:380px;max-height:72vh;overflow:auto;padding:16px 20px;
+  border:1px solid var(--line);border-radius:0 0 8px 8px;background:#fff;
+  font-size:14px;line-height:1.75;outline:none}
+.wysiwyg:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.wysiwyg h1,.wysiwyg h2,.wysiwyg h3,.wysiwyg h4{margin:14px 0 8px;line-height:1.35}
+.wysiwyg h1{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.wysiwyg h2{font-size:18px}
+.wysiwyg h3{font-size:15.5px}
+.wysiwyg p{margin:7px 0}
+.wysiwyg ul,.wysiwyg ol{padding-left:24px;margin:7px 0}
+.wysiwyg blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid #c7d9f5;
+  background:#f6f9ff;color:#42536b}
+.wysiwyg pre{background:#f4f6fa;border:1px solid var(--line);border-radius:6px;
+  padding:10px 12px;overflow:auto;font-size:12.5px}
+.wysiwyg code{background:#f2f5fa;border-radius:3px;padding:1px 4px;font-size:12.5px}
+.wysiwyg pre code{background:none;padding:0}
+.wysiwyg hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.wysiwyg table{border-collapse:collapse;margin:10px 0;width:100%;font-size:13px}
+.wysiwyg td,.wysiwyg th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.wysiwyg th{background:#f5f8fd}
+.wysiwyg figure{margin:10px 0;text-align:center}
+.wysiwyg figure img{max-width:100%;max-height:420px;border-radius:6px;
+  border:1px solid var(--line);display:inline-block}
+.wysiwyg figcaption{color:var(--dim);font-size:12px;margin-top:4px}
+.wysiwyg .missing-box{border:1.5px dashed #e8b4b8;background:#fff6f7;color:#a33c43;
+  border-radius:7px;padding:14px;font-size:12.5px;display:inline-block}
+.wysiwyg .inline-img{max-width:100%;max-height:260px;vertical-align:middle}
+.wysiwyg a{color:var(--blue)}
+textarea#source{min-height:380px;resize:vertical;line-height:1.75;font-size:13.5px;
+  font-family:Consolas,"Courier New",monospace;border-radius:0 0 8px 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row+.row{margin-top:10px}
+.search{position:relative;margin-bottom:10px}
+.search input{padding-left:30px}
+.search::before{content:"⌕";position:absolute;left:10px;top:4px;color:var(--dim);font-size:18px}
+.list{max-height:520px;overflow:auto;padding:0 8px 10px}
+.item{border:1px solid var(--line);border-radius:9px;padding:10px 11px;margin:7px 0;
+  cursor:pointer;background:#fff;transition:.12s}
+.item:hover{border-color:#a9c4ee;background:#fafcff}
+.item.sel{border-color:var(--blue);background:var(--blue-soft)}
+.item .t{font-weight:600;word-break:break-all;display:flex;gap:6px;align-items:center}
+.item .t .nowrap{flex:1}
+.item .meta{color:var(--dim);font-size:12px;margin:4px 0 7px}
+.tag{display:inline-block;border-radius:4px;padding:1px 6px;font-size:11px}
+.tag.cur{background:var(--green-soft);color:var(--green)}
+.tag.blue{background:var(--blue-soft);color:var(--blue)}
+.empty{color:var(--dim);text-align:center;padding:28px 10px;font-size:13px}
+.drop{border:1.5px dashed #a8c2e8;border-radius:9px;background:#f8fbff;
+  padding:14px;text-align:center;color:var(--dim);font-size:13px;transition:.15s}
+.drop.over{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:11px}
+.photo{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.photo img{width:100%;height:116px;object-fit:cover;display:block;background:#e9eef6}
+.photo .p-body{padding:8px}
+.photo .p-name{font-size:12px;color:var(--dim);word-break:break-all;margin-bottom:6px}
+.photo select{font-size:12px;padding:4px 6px;margin-bottom:6px}
+.photo .p-act{display:flex;gap:5px;flex-wrap:wrap}
+.img-group{margin-bottom:14px}
+.img-group:last-child{margin-bottom:0}
+.img-group-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:#1f2a37}
+.img-group-h .sub{color:var(--dim);font-size:12px}
+.note{color:var(--dim);font-size:12px;margin-top:8px}
+.md-preview{border:1px solid var(--line);border-radius:8px;background:#fbfcff;
+  padding:12px 14px;margin-top:10px;max-height:420px;overflow:auto}
+.md-preview img{max-width:100%;max-height:240px;display:block;border-radius:6px;
+  margin:8px 0;border:1px solid var(--line)}
+.md-preview h1,.md-preview h2,.md-preview h3{margin:10px 0 6px}
+.md-preview p{margin:6px 0}
+.images{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.image{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.image img{width:100%;height:94px;object-fit:contain;display:block;background:#f3f6fb}
+.image .i-body{padding:6px 8px}
+.image .i-name{font-size:11px;color:var(--dim);word-break:break-all;margin-bottom:4px}
+/* 产品图导入 */
+.card.photo-drop.over{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+/* 说明书配图：项目跳转 + 可折叠分组 */
+.proj-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;
+  padding:8px;border:1px solid var(--line);border-radius:8px;background:#f8fbff}
+.proj-nav .lbl{font-size:12px;color:var(--dim);margin-right:2px}
+.proj-nav .spacer{flex:1;min-width:4px}
+.proj-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;
+  font-size:12px;cursor:pointer;color:var(--ink);max-width:220px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.proj-chip:hover,.proj-chip.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.proj-chip .n{color:var(--dim);margin-left:5px;font-size:11px}
+.proj-chip.on .n{color:var(--blue)}
+details.img-group{border:1px solid var(--line);border-radius:9px;margin-bottom:11px;
+  background:#fff;padding:0 10px}
+details.img-group:last-child{margin-bottom:0}
+details.img-group[open]{padding-bottom:10px}
+details.img-group > summary{display:flex;align-items:center;gap:7px;list-style:none;
+  cursor:pointer;padding:9px 2px;font-size:13px;color:#1f2a37;border-bottom:none;
+  font-weight:600;user-select:none}
+details.img-group > summary::-webkit-details-marker{display:none}
+details.img-group > summary::before{content:"▸";color:var(--dim);font-size:12px;
+  display:inline-block;transition:transform .15s}
+details.img-group[open] > summary::before{transform:rotate(90deg)}
+details.img-group > summary .sub{color:var(--dim);font-size:12px;font-weight:400}
+details.img-group.flash{animation:proj-flash 1.1s ease}
+@keyframes proj-flash{0%{box-shadow:0 0 0 3px rgba(59,125,221,.45)}
+  100%{box-shadow:0 0 0 0 rgba(59,125,221,0)}}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--nav);color:#fff;
+  padding:11px 16px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.25);
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:50;
+  max-width:420px}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:#9f2e36}
+.tokenbar{background:#fff4e5;border-bottom:1px solid #f3d4a8;padding:10px 22px;
+  display:none;gap:10px;align-items:center}
+.tokenbar.show{display:flex}
+.tokenbar input{max-width:280px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.stat div{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fafcff}
+.stat b{display:block;font-size:16px}
+.stat span{color:var(--dim);font-size:12px}
+pre.diag{background:#f6f8fc;border:1px solid var(--line);border-radius:8px;
+  padding:10px;white-space:pre-wrap;word-break:break-all;font-size:12px;margin:10px 0 0}
+details summary{cursor:pointer;font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
+details[open] summary{border-bottom:none}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.imp-mask{position:fixed;inset:0;background:rgba(15,23,32,.5);display:none;
+  align-items:center;justify-content:center;z-index:60}
+.imp-mask.show{display:flex}
+.imp-box{background:#fff;border-radius:12px;padding:16px 20px;min-width:300px;max-width:520px;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:13.5px;color:#1f2a37}
+.imp-box b{display:block;font-size:14.5px;margin-bottom:6px}
+.imp-box .sub{color:#64748b;font-size:12.5px;line-height:1.6;word-break:break-all;
+  max-height:120px;overflow:auto}
+.imp-box .imp-bar{height:4px;border-radius:2px;background:#e5edf7;margin:10px 0 8px;overflow:hidden}
+.imp-box .imp-bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+.imp-box .imp-act{margin-top:12px;display:flex;justify-content:flex-end;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📘 松果CAM · 说明书管理台</h1>
+  <span class="badge" id="b-dev">连接中…</span>
+  <span class="badge" id="b-key">Key —</span>
+  <span class="spacer"></span>
+  <button onclick="loadState()">↻ 刷新</button>
+</header>
+
+<div class="tokenbar" id="tokenbar">
+  <span>该设备启用了访问令牌（api_config.json → admin_token）：</span>
+  <input type="password" id="token-in" placeholder="输入 admin_token">
+  <button class="btn primary" onclick="saveToken()">应用</button>
+</div>
+
+<div class="wrap">
+  <!-- 左：说明书列表 -->
+  <section class="card">
+    <div class="card-h">说明书列表 <span class="sub" id="m-count">0 本</span></div>
+    <div class="card-b">
+      <div class="search"><input type="text" id="filter" placeholder="搜索说明书名称…" oninput="renderList()"></div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn primary" style="flex:1" onclick="newManual()">＋ 新建说明书</button>
+        <button type="button" class="btn" onclick="document.getElementById('file').click()">↑ 导入文件</button>
+        <button type="button" class="btn" title="会递归扫描所选文件夹；若选了含大量文件的上级目录可能长时间无响应，大目录建议直接把文件夹拖到导入区"
+                onclick="document.getElementById('dir').click()">📁 导入文件夹</button>
+        <input type="file" id="file" accept=".txt,.md,.text,image/*" multiple hidden onchange="onPick(this)">
+        <input type="file" id="dir" webkitdirectory directory multiple hidden onchange="onPick(this)">
+      </div>
+      <div class="list" id="list"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 右：编辑 + 照片 + 设置 -->
+  <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+    <section class="card">
+      <div class="card-h">说明书内容与导入
+        <span class="sub" id="ed-info">未选择</span>
+      </div>
+      <div class="card-b">
+        <div class="row">
+          <input type="text" id="ed-name" placeholder="说明书名称（如：空气炸锅使用说明）" style="max-width:280px">
+          <button class="btn primary" onclick="saveManual(false)">保存为说明书</button>
+          <button class="btn" onclick="saveManual(true)">追加到该说明书</button>
+          <button class="btn" onclick="renameManual()" id="btn-rename" disabled>重命名</button>
+          <button class="btn danger" onclick="deleteManual()" id="btn-del" disabled>删除</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="note" style="margin:0">所见即所得编辑：直接修改排版与图片，保存时自动写回 Markdown；选中 .md 时连同图片或整个文件夹一起导入</span>
+        </div>
+        <div class="drop" id="drop" style="margin-top:10px">
+          把本地 .md 说明书连同图片（或整个文件夹）拖到这里导入；也可在下方直接编辑后保存
+        </div>
+        <div class="wysiwyg-bar" id="wysiwyg-bar" style="margin-top:10px">
+          <button type="button" title="一级标题" onclick="fmt('h1')">H1</button>
+          <button type="button" title="二级标题" onclick="fmt('h2')">H2</button>
+          <button type="button" title="三级标题" onclick="fmt('h3')">H3</button>
+          <span class="sep"></span>
+          <button type="button" title="加粗 Ctrl+B" onclick="fmt('bold')"><b>B</b></button>
+          <button type="button" title="斜体 Ctrl+I" onclick="fmt('italic')"><i>I</i></button>
+          <button type="button" title="行内代码" onclick="fmt('code')">&lt;/&gt;</button>
+          <span class="sep"></span>
+          <button type="button" title="无序列表" onclick="fmt('ul')">• 列表</button>
+          <button type="button" title="有序列表" onclick="fmt('ol')">1. 列表</button>
+          <button type="button" title="引用" onclick="fmt('quote')">❝ 引用</button>
+          <button type="button" title="分割线" onclick="fmt('hr')">—</button>
+          <span class="sep"></span>
+          <button type="button" title="插入说明书配图" onclick="insertImageDialog()">🖼 插图</button>
+          <button type="button" title="语音输入" id="wys-mic" onclick="wysiwygDictation()">🎤</button>
+          <span class="mode">所见即所得 · <a href="javascript:toggleSource()" id="src-link" style="color:var(--blue);text-decoration:none">切换 Markdown 源码</a></span>
+        </div>
+        <div id="editor" class="wysiwyg" contenteditable="true" spellcheck="false"
+          data-ph="在这里直接编辑说明书内容（所见即所得），点击「保存为说明书」写入设备…"></div>
+        <textarea id="source" style="display:none" placeholder="Markdown 源码编辑模式…"></textarea>
+        <div class="note">图片存于 <code id="p-image"></code>，图注文字会进入设备端检索；AI 看图问答仍需把对应图片作为产品照片拍摄/上传。设备端也可直接 scp .txt/.md 到 <code id="p-manual"></code>。</div>
+      </div>
+    </section>
+
+    <section class="card photo-drop" id="photo-section">
+      <div class="card-h">产品照片与说明书关联 <span class="sub" id="p-count">0 张</span></div>
+      <div class="card-b">
+        <div class="row" style="margin-bottom:10px">
+          <select id="p-import-manual" style="max-width:250px"
+                  onchange="photoManualSel=this.value"
+                  title="导入产品图时直接归属到该说明书项目（可选）"></select>
+          <button type="button" class="btn primary"
+                  onclick="document.getElementById('photo-file').click()">＋ 导入产品图</button>
+          <input type="file" id="photo-file" accept="image/*" multiple hidden onchange="onPhotoPick(this)">
+          <span style="color:var(--dim);font-size:12px">jpg/png/webp/bmp 均可，自动转 JPG；也可把图片拖到此卡片</span>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <span style="color:var(--dim);font-size:12px">为照片选择对应说明书后点「绑定」，提问时会优先检索该说明书；绑定后照片自动归入 photos/&lt;说明书名&gt;/ 项目文件夹。</span>
+        </div>
+        <div id="photos"></div>
+        <div class="note">照片由应用内「拍摄产品照片」生成，也可在此导入；已绑定照片存放在 <code id="p-photo"></code> 下各自的说明书文件夹，未绑定照片在根目录。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">说明书配图（Markdown 图片） <span class="sub" id="i-count">0 张</span></div>
+      <div class="card-b">
+        <div id="images"></div>
+        <div class="note">由图文 Markdown 导入自动生成，配图按说明书项目存放在 <code>manual_images/&lt;说明书名&gt;/</code> 文件夹；可按项目折叠展开，点击顶部项目标签快速跳转；正文中的 <code>![图注](...)</code> 已指向这些图片；删除图片不会改写已保存的正文。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details id="settings-panel">
+        <summary>设备状态 · API Key · 自检</summary>
+        <div class="card-b">
+          <div class="stat" id="stat"></div>
+          <div class="row" style="margin-top:12px">
+            <input type="password" id="key-in" placeholder="粘贴 MAP 个人 API Key（sk-…）" style="max-width:360px">
+            <button class="btn primary" onclick="saveKey()">保存 Key</button>
+            <button class="btn danger" onclick="clearKey()">清除 Key</button>
+            <button class="btn" onclick="runDiag()">🔍 服务自检</button>
+          </div>
+          <div class="note">Key 仅保存在设备应用目录 <code>api_key.txt</code>（权限 0600），不进安装包、日志只显示脱敏前缀；请勿在群聊中粘贴完整 Key。</div>
+          <pre class="diag" id="diag" style="display:none"></pre>
+          <div class="note" id="p-port"></div>
+        </div>
+      </details>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="imp-mask" id="imp-mask">
+  <div class="imp-box">
+    <b id="imp-title">正在处理导入…</b>
+    <div class="imp-bar"><i id="imp-fill"></i></div>
+    <div class="sub" id="imp-sub"></div>
+    <div class="imp-act"><button type="button" class="btn" id="imp-cancel" onclick="impCancel()">取消导入</button></div>
+  </div>
+</div>
+
+<script>
+/* 为所有文本输入框注入语音输入按钮（浏览器 Web Speech API，中文识别） */
+var _SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+(function setupVoiceInputs(){
+  var SR = _SpeechRec;
+  var active = null;
+  window.__stopDictation = function(){ if(active){ try{ active.rec.stop(); }catch(_){} } };
+  function insertText(el, text){
+    if(!text) return;
+    var s = el.selectionStart, e = el.selectionEnd;
+    if(typeof s !== "number" || typeof e !== "number"){ s = e = el.value.length; }
+    var before = el.value.slice(0, s);
+    var needSpace = s > 0 && !/[\s，。！？、；：,.!?;:]$/.test(before);
+    var add = (needSpace ? " " : "") + text;
+    el.value = before + add + el.value.slice(e);
+    var pos = s + add.length;
+    try{ el.setSelectionRange(pos, pos); }catch(_){}
+    el.dispatchEvent(new Event("input", {bubbles:true}));
+    el.dispatchEvent(new Event("change", {bubbles:true}));
+  }
+  var fields = document.querySelectorAll('input[type=text],input[type=password],textarea');
+  fields.forEach(function(el){
+    if(el.parentNode && el.parentNode.classList.contains("mic-anchor")) return;
+    var anchor = document.createElement("span");
+    anchor.className = "mic-anchor";
+    if(el.parentNode) el.parentNode.insertBefore(anchor, el);
+    var maxw = el.style.maxWidth;
+    if(maxw){ anchor.style.maxWidth = maxw; el.style.maxWidth = "none"; }
+    anchor.appendChild(el);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mic-btn"; btn.textContent = "🎤";
+    btn.title = SR ? "语音输入（中文）" : "当前浏览器不支持语音输入，请使用 Chrome / Edge";
+    if(!SR) btn.disabled = true;
+    anchor.appendChild(btn);
+    btn.addEventListener("click", function(){
+      if(active && active.btn === btn){ active.rec.stop(); return; }
+      if(active){ try{ active.rec.stop(); }catch(_){} }
+      var rec = new SR();
+      rec.lang = "zh-CN"; rec.continuous = false; rec.interimResults = false;
+      active = {btn:btn, rec:rec};
+      btn.classList.add("recording"); btn.textContent = "⏹";
+      var got = "";
+      rec.onresult = function(ev){
+        for(var i=ev.resultIndex;i<ev.results.length;i++){
+          if(ev.results[i].isFinal) got += ev.results[i][0].transcript;
+        }
+      };
+      var reset = function(){
+        btn.classList.remove("recording"); btn.textContent = "🎤";
+        if(active && active.rec === rec) active = null;
+      };
+      rec.onend = function(){ if(got) insertText(el, got.trim()); reset(); };
+      rec.onerror = function(ev){
+        toast("语音输入失败：" + (ev.error === "not-allowed" ? "请允许麦克风权限，或通过 HTTPS 访问" : ev.error), true);
+        reset();
+      };
+      try{ rec.start(); }catch(e){ toast("无法启动语音输入：" + e, true); reset(); }
+    });
+  });
+})();
+var S = {manuals:[], photos:[], images:[], current:"", device:{}, key:{}, settings:{}};
+var sel = "";
+var photoManualSel = "";
+var token = sessionStorage.getItem("ma_admin_token") || "";
+
+function toast(msg, err){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.className = "toast"; }, err ? 5200 : 2800);
+}
+async function api(path, body, timeoutMs){
+  var opt = {headers:{}};
+  if (token) opt.headers["X-Admin-Token"] = token;
+  if (body !== undefined){
+    opt.method = "POST";
+    opt.headers["Content-Type"] = "application/json";
+    opt.body = JSON.stringify(body);
+  }
+  // 所有请求都带超时：设备忙/断网时避免导入流程无限等待、页面像卡死一样
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  if (ctl) opt.signal = ctl.signal;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, timeoutMs || 30000) : null;
+  var r;
+  try{
+    r = await fetch(path, opt);
+  }catch(e){
+    var to = e && (e.name === "AbortError" || e.code === 20);
+    throw new Error(to ? "请求超时（设备无响应，请检查设备是否在线或稍后重试）"
+                       : ("网络错误：" + (e && e.message ? e.message : e)));
+  }finally{
+    if (timer) clearTimeout(timer);
+  }
+  var d = await r.json().catch(function(){ return {ok:false,error:"HTTP "+r.status}; });
+  if (r.status === 401){
+    document.getElementById("tokenbar").classList.add("show");
+    throw new Error(d.error || "需要访问令牌");
+  }
+  if (!d.ok) throw new Error(d.error || ("HTTP "+r.status));
+  return d;
+}
+function saveToken(){
+  token = document.getElementById("token-in").value.trim();
+  sessionStorage.setItem("ma_admin_token", token);
+  document.getElementById("tokenbar").classList.remove("show");
+  loadState();
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function loadState(){
+  return api("/api/state").then(function(d){
+    S = d;
+    var di = d.device || {}, k = d.key || {}, st = d.settings || {};
+    document.getElementById("b-dev").textContent =
+      (di.host || "设备") + " · " + (di.ota || di.ver || "?") + " · " +
+      (di.conn || "?") + " · SN " + (di.sn_mask || "?");
+    document.getElementById("b-key").textContent =
+      "Key " + k.status + " (" + k.perm + ")";
+    document.getElementById("p-manual").textContent = st.manual_dir || "manuals/";
+    document.getElementById("p-photo").textContent = st.photo_dir || "photos/";
+    document.getElementById("p-image").textContent = (st.app_dir || "") + "/manual_images/";
+    document.getElementById("p-port").textContent =
+      "管理台端口 " + st.port + " · 仅同网段可访问" +
+      (st.token_required ? "（已启用 admin_token）" : "（未设令牌，请勿暴露到公网）");
+    document.getElementById("stat").innerHTML =
+      "<div><b>"+d.manuals.length+"</b><span>说明书</span></div>"+
+      "<div><b>"+d.photos.length+"</b><span>产品照片</span></div>"+
+      "<div><b>"+esc(k.status)+"</b><span>API Key</span></div>"+
+      "<div><b>"+esc(di.conn || "-")+"</b><span>连接方式</span></div>"+
+      "<div><b>"+esc(d.time || "-")+"</b><span>设备时间</span></div>";
+    if (sel && !S.manuals.some(function(m){return m.name===sel;})) sel = "";
+    renderList();
+    renderPhotos();
+    renderImages();
+    if (!sel) clearEditor();
+  }).catch(function(e){
+    toast("加载失败：" + e.message, true);
+  });
+}
+function renderList(){
+  var q = (document.getElementById("filter").value || "").trim().toLowerCase();
+  var arr = S.manuals.filter(function(m){ return m.name.toLowerCase().indexOf(q) >= 0; });
+  document.getElementById("m-count").textContent = S.manuals.length + " 本";
+  if (!arr.length){
+    document.getElementById("list").innerHTML = '<div class="empty">暂无说明书，点击上方「新建说明书」或导入 .txt/.md</div>';
+    return;
+  }
+  document.getElementById("list").innerHTML = arr.map(function(m){
+    return '<div class="item '+(m.name===sel?"sel":"")+'" onclick="openManual(this.dataset.name)" data-name="'+esc(m.name)+'">'+
+      '<div class="t"><span class="nowrap">'+esc(m.name)+'</span>'+
+      (m.name===S.current?'<span class="tag cur">当前</span>':'')+'</div>'+
+      '<div class="meta">'+m.chars+' 字 · 关联 '+m.photos+' 张照片</div>'+
+      '<div class="row" style="gap:5px">'+
+      '<button class="btn sm" onclick="event.stopPropagation();setCurrent(this.dataset.name)" data-name="'+esc(m.name)+'">设为当前</button>'+
+      '</div></div>';
+  }).join("");
+}
+function clearEditor(){
+  sel = "";
+  document.getElementById("ed-name").value = "";
+  setEditorText("");
+  document.getElementById("ed-info").textContent = "未选择（输入名称与正文后保存即新建）";
+  document.getElementById("btn-rename").disabled = true;
+  document.getElementById("btn-del").disabled = true;
+  renderList();
+}
+function openManual(name){
+  sel = name;
+  // 导入产品图默认归属到正在查看的说明书（仍可手动改为不绑定或其他项目）
+  photoManualSel = name;
+  var ps = document.getElementById("p-import-manual");
+  if (ps) ps.value = name;
+  api("/api/manual?name="+encodeURIComponent(name)).then(function(d){
+    var m = d.manual;
+    document.getElementById("ed-name").value = m.name;
+    setEditorText(m.text);
+    document.getElementById("ed-info").textContent = m.chars + " 字 · " + m.photos + " 张关联照片";
+    document.getElementById("btn-rename").disabled = false;
+    document.getElementById("btn-del").disabled = false;
+    renderList();
+  }).catch(function(e){ toast(e.message, true); });
+}
+function newManual(){ clearEditor(); document.getElementById("ed-name").focus(); }
+async function saveManual(append){
+  var name = document.getElementById("ed-name").value.trim();
+  var text = getEditorText();
+  if (!name){ toast("请先填写说明书名称", true); return; }
+  if (append && !sel){ toast("追加需要先选择已有说明书", true); return; }
+  if (!text.trim() && !append){ toast("正文为空，未保存", true); return; }
+  try{
+    var d = await api("/api/manual", {name:append ? sel : name, text:text, append:append});
+    sel = d.name;
+    toast((append?"已追加到":"已保存") + "「" + d.name + "」(" + d.manual.chars + " 字)");
+    await loadState();
+    openManual(d.name);
+  }catch(e){ toast(e.message, true); }
+}
+async function renameManual(){
+  var nn = document.getElementById("ed-name").value.trim();
+  if (!sel || !nn || nn === sel){ toast("请修改名称后再点重命名", true); return; }
+  try{
+    var d = await api("/api/manual/rename", {old:sel, new:nn});
+    sel = d.name; toast("已重命名为「" + d.name + "」");
+    await loadState(); openManual(d.name);
+  }catch(e){ toast(e.message, true); }
+}
+async function deleteManual(){
+  if (!sel) return;
+  if (!confirm("确定删除说明书「"+sel+"」？关联照片会解除绑定，照片本身保留。")) return;
+  try{
+    await api("/api/manual/delete", {name:sel});
+    toast("已删除「"+sel+"」"); clearEditor(); await loadState();
+  }catch(e){ toast(e.message, true); }
+}
+async function setCurrent(name){
+  try{ await api("/api/current", {name:name}); toast("已设为当前说明书：「"+name+"」"); await loadState(); }
+  catch(e){ toast(e.message, true); }
+}
+function groupSort(a, b){
+  // 已绑定/已归类项目按名称排在前，未绑定/未分类放最后
+  var ak = a ? 0 : 1, bk = b ? 0 : 1;
+  if (ak !== bk) return ak - bk;
+  return String(a).localeCompare(String(b), "zh");
+}
+function renderPhotos(){
+  var docs = S.manuals.map(function(m){return m.name;});
+  var box = document.getElementById("photos");
+  document.getElementById("p-count").textContent = S.photos.length + " 张";
+  var ps = document.getElementById("p-import-manual");
+  if (ps){
+    if (photoManualSel && docs.indexOf(photoManualSel) < 0) photoManualSel = "";
+    ps.innerHTML = '<option value="">导入产品图归属：不绑定</option>' + docs.map(function(n){
+      return '<option value="'+esc(n)+'"'+(n===photoManualSel?" selected":"")+'>导入产品图归属：'+esc(n)+'</option>';
+    }).join("");
+    ps.value = photoManualSel;
+  }
+  if (!S.photos.length){
+    box.innerHTML = '<div class="empty">暂无产品照片。可在设备「说明书助手」中拍摄，或点击上方「导入产品图」上传本地图片。</div>';
+    return;
+  }
+  var groups = {}, order = [];
+  S.photos.forEach(function(p){
+    var k = p.manual || "";
+    if (!groups[k]){ groups[k] = []; order.push(k); }
+    groups[k].push(p);
+  });
+  order.sort(groupSort);
+  box.innerHTML = order.map(function(k){
+    var list = groups[k];
+    var body = list.map(function(p){
+      var opts = '<option value="">（未绑定）</option>' + docs.map(function(n){
+        return '<option value="'+esc(n)+'"'+(n===p.manual?" selected":"")+'>'+esc(n)+'</option>';
+      }).join("");
+      return '<div class="photo" data-photo="'+esc(p.name)+'"><img loading="lazy" src="/photo/'+
+        encodeURIComponent(p.name)+'" alt="'+esc(p.name)+'">'+
+        '<div class="p-body"><div class="p-name">'+esc(p.name)+'</div>'+
+        '<select>'+opts+'</select>'+
+        '<div class="p-act"><button class="btn sm primary" onclick="bindPhoto(this, \'bind\')">绑定</button>'+
+        '<button class="btn sm" onclick="bindPhoto(this, \'unbind\')">解绑</button>'+
+        '<button class="btn sm danger" onclick="deletePhoto(this)">删除</button></div></div></div>';
+    }).join("");
+    return '<div class="img-group"><div class="img-group-h"><b>' +
+      (k ? ('📁 ' + esc(k)) : '未绑定') + '</b><span class="sub">' + list.length + ' 张</span></div>' +
+      '<div class="photos">' + body + '</div></div>';
+  }).join("");
+}
+async function bindPhoto(btn, action){
+  var card = btn.closest(".photo");
+  var photo = card ? card.dataset.photo : "";
+  var manual = action === "unbind" ? "" : card.querySelector("select").value;
+  try{
+    await api("/api/bind", {photo:photo, manual:manual});
+    toast(manual ? ("已绑定 "+photo+" → "+manual) : ("已解绑 "+photo));
+    await loadState();
+  }catch(e){ toast(e.message, true); }
+}
+async function deletePhoto(btn){
+  var card = btn.closest(".photo");
+  var photo = card ? card.dataset.photo : "";
+  if (!photo) return;
+  if (!confirm("确定删除产品照片「"+photo+"」？其与说明书的绑定关系会同时移除，删除后不可恢复。")) return;
+  try{
+    await api("/api/photo/delete", {photo:photo});
+    toast("已删除照片 "+photo);
+    await loadState();
+  }catch(e){ toast(e.message, true); }
+}
+function onPhotoPick(input){
+  var arr = Array.from(input.files || []);
+  input.value = "";
+  if (!arr.length) return;
+  var manual = photoManualSel || "";
+  setTimeout(function(){
+    if (_imp.busy){ toast("上一次导入还在处理中，请稍候或先点「取消导入」", true); return; }
+    importPhotos(arr, manual);
+  }, 40);
+}
+function readPhotoDataUrl(file){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(String(r.result || "")); };
+    r.onerror = function(){ rej(new Error("读取失败")); };
+    r.readAsDataURL(file);
+  });
+}
+function shrinkPhotoUrl(url, maxSide){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+      if (!w || !h){ res(url); return; }
+      var s = Math.min(1, maxSide / Math.max(w, h));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w * s));
+      c.height = Math.max(1, Math.round(h * s));
+      try{
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.88));
+      }catch(e){ res(url); }
+    };
+    im.onerror = function(){ res(url); };
+    im.src = url;
+  });
+}
+async function importPhotos(files, manual){
+  var imgs = (files || []).filter(function(f){
+    return /^image\//.test(f.type || "") || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name || "");
+  });
+  if (!imgs.length){ toast("未找到图片文件（支持 jpg/png/webp/bmp/gif）", true); return; }
+  _imp.busy = true; _imp.cancel = false;
+  var ok = 0, fails = [], cancelled = false;
+  try{
+    impShow("正在导入产品图（0/" + imgs.length + "）", "准备中…", 0);
+    for (var i=0;i<imgs.length;i++){
+      if (_imp.cancel){ cancelled = true; break; }
+      var f = imgs[i];
+      impShow("正在导入产品图（" + (i+1) + "/" + imgs.length + "）", f.name, i/imgs.length);
+      await impTick();
+      try{
+        var url = await readPhotoDataUrl(f);
+        // 超过 6MB 的 dataURL 先在前端缩放，避免单次请求超过 12MB 上限
+        if (url.length > 6 * 1024 * 1024) url = await shrinkPhotoUrl(url, 1600);
+        var data = url.split(",")[1] || "";
+        if (!data) throw new Error("读取失败");
+        if (f.size > 8 * 1024 * 1024 && url.length > 6 * 1024 * 1024)
+          throw new Error("图片超过 8MB 上限（请压缩后再导入）");
+        await api("/api/photo/import", {name:f.name, data:data, manual:manual || ""}, 120000);
+        ok++;
+      }catch(e){ fails.push((f.name || "图片") + "：" + e.message); }
+      impShow("正在导入产品图（" + (i+1) + "/" + imgs.length + "）", f.name,
+              (i+1)/imgs.length);
+    }
+  }finally{
+    _imp.busy = false; _imp.cancel = false;
+    impHide();
+  }
+  if (ok){
+    toast("已导入 " + ok + " 张产品图" + (manual ? "，归属「" + manual + "」" : "（未绑定）") +
+          (cancelled ? "；其余已取消" : "") +
+          (fails.length ? "；" + fails.length + " 张失败" : ""), fails.length > 0);
+  } else if (cancelled){
+    toast("已取消导入产品图", true);
+  }
+  if (fails.length) toast("产品图导入失败：" + fails.join("；"), true);
+  if (ok || fails.length){
+    try{ await loadState(); }catch(e){ toast("刷新列表失败：" + e.message, true); }
+  }
+}
+function setupPhotoDrop(){
+  var box = document.getElementById("photo-section");
+  if (!box) return;
+  box.addEventListener("dragenter", function(e){
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") >= 0){
+      e.preventDefault(); box.classList.add("over");
+    }
+  });
+  box.addEventListener("dragover", function(e){
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") >= 0){
+      e.preventDefault(); box.classList.add("over");
+    }
+  });
+  box.addEventListener("dragleave", function(e){
+    if (!e.relatedTarget || !box.contains(e.relatedTarget)) box.classList.remove("over");
+  });
+  box.addEventListener("drop", function(e){
+    var files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (!files.length) return;               // 非文件拖拽（如选中文本）不拦截
+    e.preventDefault();
+    box.classList.remove("over");
+    if (_imp.busy){ toast("上一次导入还在处理中，请稍候或先点「取消导入」", true); return; }
+    importPhotos(files, photoManualSel || "");
+  });
+}
+/* ---------------- 说明书配图：按项目折叠 + 项目跳转 ---------------- */
+var IMG_COL_KEY = "zy_admin_img_collapsed_v1:";
+var activeImgProj = null;
+function imgCollapsed(k){
+  try{ return localStorage.getItem(IMG_COL_KEY + (k || "")) === "1"; }
+  catch(e){ return false; }
+}
+function setImgCollapsed(k, col){
+  try{
+    if (col) localStorage.setItem(IMG_COL_KEY + (k || ""), "1");
+    else localStorage.removeItem(IMG_COL_KEY + (k || ""));
+  }catch(e){}
+}
+function onImgToggle(d){
+  if (!d || !d.dataset) return;
+  setImgCollapsed(d.dataset.proj || "", !d.open);
+}
+function markActiveChip(k){
+  var chips = document.querySelectorAll("#images .proj-chip");
+  for (var i=0;i<chips.length;i++){
+    chips[i].classList.toggle("on", chips[i].dataset.proj === k);
+  }
+}
+function jumpImageProject(k){
+  k = k || "";
+  var gs = document.querySelectorAll("#images details.img-group");
+  var found = null;
+  for (var i=0;i<gs.length;i++){
+    if ((gs[i].dataset.proj || "") === k){ found = gs[i]; break; }
+  }
+  if (!found) return;
+  if (!found.open){ found.open = true; setImgCollapsed(k, false); }
+  activeImgProj = k;
+  markActiveChip(k);
+  try{
+    if (typeof found.scrollIntoView === "function")
+      found.scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(e){
+    try{
+      if (typeof found.scrollIntoView === "function") found.scrollIntoView();
+    }catch(_e){}
+  }
+  found.classList.remove("flash");
+  void found.offsetWidth;                  // 重排以重播高亮动画
+  found.classList.add("flash");
+  setTimeout(function(){ found.classList.remove("flash"); }, 1300);
+}
+function setAllImageProjects(collapse){
+  var gs = document.querySelectorAll("#images details.img-group");
+  for (var i=0;i<gs.length;i++){
+    var k = gs[i].dataset.proj || "";
+    gs[i].open = !collapse;
+    setImgCollapsed(k, collapse);
+  }
+}
+function renderImages(){
+  var imgs = S.images || [];
+  document.getElementById("i-count").textContent = imgs.length + " 张";
+  var box = document.getElementById("images");
+  if (!imgs.length){
+    box.innerHTML = '<div class="empty">暂无配图。导入含图片的 Markdown 后在此显示。</div>';
+    return;
+  }
+  var groups = {}, order = [];
+  imgs.forEach(function(im){
+    var k = im.project || "";
+    if (!groups[k]){ groups[k] = []; order.push(k); }
+    groups[k].push(im);
+  });
+  order.sort(groupSort);
+  if (activeImgProj !== null && order.indexOf(activeImgProj) < 0) activeImgProj = null;
+  var chips = order.map(function(k){
+    return '<button type="button" class="proj-chip'+(k===activeImgProj?" on":"")+
+      '" data-proj="'+esc(k)+'" onclick="jumpImageProject(this.dataset.proj)" title="跳转到该项目">'+
+      (k ? esc(k) : '未分类')+'<span class="n">'+groups[k].length+'</span></button>';
+  }).join("");
+  var nav = '<div class="proj-nav"><span class="lbl">项目跳转</span>' + chips +
+    '<span class="spacer"></span>' +
+    '<button type="button" class="btn sm" onclick="setAllImageProjects(false)">全部展开</button>' +
+    '<button type="button" class="btn sm" onclick="setAllImageProjects(true)">全部折叠</button></div>';
+  box.innerHTML = nav + order.map(function(k){
+    var list = groups[k];
+    var body = list.map(function(im){
+      return '<div class="image"><a href="'+esc(im.url)+'" target="_blank" title="'+esc(im.name)+'">'+
+        '<img loading="lazy" src="'+esc(im.url)+'" alt="'+esc(im.name)+'"></a>'+
+        '<div class="i-body"><div class="i-name">'+esc(im.name)+'</div>'+
+        '<button class="btn sm danger" data-name="'+esc(im.name)+'" onclick="deleteImage(this.dataset.name)">删除</button>'+
+        '</div></div>';
+    }).join("");
+    return '<details class="img-group" data-proj="'+esc(k)+'"'+
+      (imgCollapsed(k) ? '' : ' open')+' ontoggle="onImgToggle(this)">'+
+      '<summary><b>'+(k ? ('📁 ' + esc(k)) : '📁 未分类')+'</b>'+
+      '<span class="sub">'+list.length+' 张</span></summary>'+
+      '<div class="images">'+body+'</div></details>';
+  }).join("");
+}
+async function deleteImage(name){
+  if (!confirm("删除配图「"+name+"」？已保存正文中的图片链接不会自动改写。")) return;
+  try{ await api("/api/manual/image/delete", {name:name}); toast("已删除配图"); await loadState(); }
+  catch(e){ toast(e.message, true); }
+}
+/* ---------------- 所见即所得编辑器（离线 Markdown ↔ HTML 双向转换） ---------------- */
+function escHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function safeImgSrc(src){
+  return /^(https?:\/\/|\/manual_image\/|data:image\/)/i.test(String(src||""));
+}
+function imgFigure(alt, src, caption){
+  if(!safeImgSrc(src)){
+    return '<figure class="missing" data-src="'+escHtml(src)+'" data-alt="'+escHtml(alt||'')+'">'+
+      '<div class="missing-box">🖼 配图未导入：'+escHtml(src)+'</div>'+
+      (caption ? '<figcaption>'+escHtml(caption)+'</figcaption>' : '')+'</figure>';
+  }
+  return '<figure><img src="'+escHtml(src)+'" alt="'+escHtml(alt||'')+'">'+
+    (caption ? '<figcaption>'+escHtml(caption)+'</figcaption>' : '')+'</figure>';
+}
+function inlineMd(s){
+  var imgs = [], codes = [], links = [];
+  s = String(s || "").replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, function(m, alt, src){
+    imgs.push('<img class="inline-img" src="'+escHtml(src)+'" alt="'+escHtml(alt||'')+'">');
+    return "\u0000IMG" + (imgs.length-1) + "\u0000";
+  });
+  s = s.replace(/`([^`]+)`/g, function(m, c){
+    codes.push("<code>"+escHtml(c)+"</code>");
+    return "\u0000CODE" + (codes.length-1) + "\u0000";
+  });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function(m, t, u){
+    links.push('<a href="'+escHtml(u)+'" target="_blank" rel="noopener">'+escHtml(t)+'</a>');
+    return "\u0000LINK" + (links.length-1) + "\u0000";
+  });
+  // PDF/LaTeX 转换残余：\(①\) → ①、\[x\] → x、\\* → *、\% → % 等
+  s = s.replace(/\\\((.+?)\\\)/g, "$1").replace(/\\\[(.+?)\\\]/g, "$1");
+  s = s.replace(/\\\\/g, "\\");
+  s = s.replace(/\\([()\[\]{}%_#&*+\-.!~<>|])/g, "$1");
+  s = escHtml(s);
+  // 还原 PDF 转换常见的白名单内联 HTML，其余保持转义
+  s = s.replace(/&lt;(\/?)(div|span|strong|em|b|i|br|sup|sub)(\s+align=&quot;(?:left|right|center)&quot;)?\s*\/?&gt;/gi,
+    function(m, close, tag, attr){
+      tag = tag.toLowerCase();
+      var a = attr ? ' align="' + attr.match(/&quot;(.*?)&quot;/)[1] + '"' : "";
+      return close ? "</"+tag+">" : "<"+tag+a+">";
+    });
+  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  s = s.replace(/\u0000CODE(\d+)\u0000/g, function(_, i){ return codes[+i]; });
+  s = s.replace(/\u0000LINK(\d+)\u0000/g, function(_, i){ return links[+i]; });
+  s = s.replace(/\u0000IMG(\d+)\u0000/g, function(_, i){ return imgs[+i]; });
+  return s;
+}
+function decodeHtmlText(s){
+  return String(s || "").replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, function(_, n){ return String.fromCharCode(+n); })
+    .replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
+}
+// PDF 转换常见的 HTML <table>（含 rowspan/colspan）→ Markdown 管道表格
+function htmlTableToMd(html){
+  var trRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi, m, rows = [];
+  while((m = trRe.exec(html))){
+    var cells = [], c, tdRe = /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+    while((c = tdRe.exec(m[1]))){
+      var attrs = c[2] || "";
+      var rs = /rowspan\s*=\s*["']?(\d+)/i.exec(attrs);
+      var cs = /colspan\s*=\s*["']?(\d+)/i.exec(attrs);
+      cells.push({text: decodeHtmlText(c[3]), rs: rs ? Math.min(50, +rs[1]) : 1,
+                  cs: cs ? Math.min(20, +cs[1]) : 1});
+    }
+    rows.push(cells);
+  }
+  if(!rows.length) return "";
+  var grid = [], carry = {};
+  rows.forEach(function(cells){
+    var row = [], col = 0;
+    function fill(){
+      while(carry[col] && carry[col].left > 0){
+        row[col] = carry[col].text; carry[col].left--; col++;
+      }
+    }
+    fill();
+    cells.forEach(function(cell){
+      fill();
+      for(var k=0;k<cell.cs;k++){
+        row[col] = k === 0 ? cell.text : "";
+        if(cell.rs > 1) carry[col] = {text: cell.text, left: cell.rs - 1};
+        else if(cell.cs > 1) carry[col] = null;
+        col++;
+      }
+    });
+    fill();
+    grid.push(row);
+  });
+  var width = 0;
+  grid.forEach(function(r){ if(r.length > width) width = r.length; });
+  if(!width) return "";
+  var out = "";
+  grid.forEach(function(r, ri){
+    var cs = [];
+    for(var x=0;x<width;x++) cs.push(String(r[x] || "").replace(/\|/g, "\\|").trim());
+    out += "| " + cs.join(" | ") + " |\n";
+    if(ri === 0) out += "| " + cs.map(function(){ return "---"; }).join(" | ") + " |\n";
+  });
+  return out;
+}
+function mdToHtml(md){
+  // 先把 HTML <table> 块转成标准 Markdown 表格，避免整块标签被当成纯文本显示
+  md = String(md || "").replace(/<table\b[\s\S]*?<\/table>/gi, function(block){
+    var t = htmlTableToMd(block);
+    return t ? "\n" + t + "\n" : "";
+  });
+  var lines = String(md || "").replace(/\r\n?/g, "\n").split("\n"), out = [], i = 0;
+  var BLOCK_START = /^(#{1,6}\s|```|>\s?|\s*([-*_]\s*){3,}$|\s*\|.*\|\s*$|\s*([-*+]|\d+\.)\s+|!\[[^\]]*\]\([^)\s]+\)\s*(\[图片：[^\]]*\])?$)/;
+  while(i < lines.length){
+    var ln = lines[i];
+    if(!ln.trim()){ i++; continue; }
+    if(/^```/.test(ln)){
+      var buf = []; i++;
+      while(i < lines.length && !/^```/.test(lines[i])){ buf.push(lines[i]); i++; }
+      i++;
+      out.push('<pre><code>'+escHtml(buf.join("\n"))+'</code></pre>');
+      continue;
+    }
+    var h = ln.match(/^(#{1,6})\s+(.*)$/);
+    if(h){ var lv = h[1].length; out.push('<h'+lv+'>'+inlineMd(h[2])+'</h'+lv+'>'); i++; continue; }
+    if(/^\s*([-*_]\s*){3,}$/.test(ln)){ out.push('<hr>'); i++; continue; }
+    if(/^>\s?/.test(ln)){
+      var q = [];
+      while(i < lines.length && /^>\s?/.test(lines[i])){ q.push(lines[i].replace(/^>\s?/, "")); i++; }
+      out.push('<blockquote>'+mdToHtml(q.join("\n"))+'</blockquote>');
+      continue;
+    }
+    if(/^\s*\|.*\|\s*$/.test(ln) && i+1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1])){
+      var head = ln.split("|").slice(1,-1).map(function(x){return x.trim();});
+      i += 2;
+      var rows = [];
+      while(i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){
+        rows.push(lines[i].split("|").slice(1,-1).map(function(x){return x.trim();}));
+        i++;
+      }
+      var th = '<tr>'+head.map(function(c){return '<th>'+inlineMd(c)+'</th>';}).join('')+'</tr>';
+      var tb = rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+inlineMd(c)+'</td>';}).join('')+'</tr>';}).join('');
+      out.push('<table><thead>'+th+'</thead><tbody>'+tb+'</tbody></table>');
+      continue;
+    }
+    var firstLi = ln.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+    if(firstLi){
+      var ordered = /\d+\./.test(firstLi[2]), items = [];
+      while(i < lines.length){
+        var m = lines[i].match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+        if(!m) break;
+        items.push(inlineMd(m[3])); i++;
+      }
+      var tag = ordered ? "ol" : "ul";
+      out.push('<'+tag+'>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</'+tag+'>');
+      continue;
+    }
+    var im = ln.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(\[图片：[^\]]*\])?$/);
+    if(im){
+      var cap = im[3] ? im[3].replace(/^\[图片：|\]$/g, "") : "";
+      out.push(imgFigure(im[1], im[2], cap || im[1]));
+      i++; continue;
+    }
+    // 块级 HTML（PDF 转换常见 <div align="right">…</div>）独立成块，不塞进 <p>
+    if(/^<(div|table|ul|ol|pre|blockquote)\b/i.test(ln)){
+      var htmlBuf = [];
+      while(i < lines.length && lines[i].trim()){ htmlBuf.push(inlineMd(lines[i])); i++; }
+      out.push(htmlBuf.join("\n"));
+      continue;
+    }
+    var para = [];
+    while(i < lines.length && lines[i].trim() && !BLOCK_START.test(lines[i]) &&
+          !/^<(div|table|ul|ol|pre|blockquote)\b/i.test(lines[i])){
+      para.push(inlineMd(lines[i])); i++;
+    }
+    if(para.length) out.push('<p>'+para.join('<br>')+'</p>');
+  }
+  return out.join("\n") || '<p><br></p>';
+}
+function inlineNodeToMd(node){
+  if(node.nodeType === 3) return String(node.nodeValue || "").replace(/\s+/g, " ");
+  if(node.nodeType !== 1) return "";
+  var t = node.tagName.toLowerCase(), inner = "";
+  for(var c = node.firstChild; c; c = c.nextSibling) inner += inlineNodeToMd(c);
+  if(t === "strong" || t === "b") return "**"+inner.trim()+"**";
+  if(t === "em" || t === "i") return "*"+inner.trim()+"*";
+  if(t === "code") return "`"+node.textContent+"`";
+  if(t === "a") return "["+inner.trim()+"]("+(node.getAttribute("href")||"")+")";
+  if(t === "img") return "!["+(node.getAttribute("alt")||"")+"]("+(node.getAttribute("src")||"")+")";
+  if(t === "br") return "  \n";
+  if(t === "div" || t === "span") return inner;
+  return inner;
+}
+function childrenToMd(node){
+  var r = "";
+  for(var c = node.firstChild; c; c = c.nextSibling) r += nodeToMd(c);
+  return r;
+}
+function nodeToMd(node){
+  if(node.nodeType === 3){
+    var t = String(node.nodeValue || "").replace(/\s+/g, " ");
+    return t.trim() ? t + "\n" : "";
+  }
+  if(node.nodeType !== 1) return "";
+  var tag = node.tagName.toLowerCase();
+  if(tag === "figure"){
+    var box = node.querySelector(".missing-box");
+    var img = node.querySelector("img");
+    var cap = node.querySelector("figcaption");
+    var src = box ? node.getAttribute("data-src") : (img ? img.getAttribute("src") : "");
+    var alt = img ? (img.getAttribute("alt") || "") : (node.getAttribute("data-alt") || "");
+    var c = cap ? cap.textContent.trim() : "";
+    var extra = (c && c !== alt) ? " [图片："+c+"]" : "";
+    return "!["+alt+"]("+src+")"+extra+"\n\n";
+  }
+  if(tag === "img") return "!["+(node.getAttribute("alt")||"")+"]("+(node.getAttribute("src")||"")+")\n\n";
+  if(/^h[1-6]$/.test(tag)) return new Array(+tag[1]+1).join("#")+" "+inlineNodeToMd(node).trim()+"\n\n";
+  if(tag === "p") return inlineNodeToMd(node).trim()+"\n\n";
+  if(tag === "blockquote") return childrenToMd(node).split("\n").map(function(l){return l ? "> "+l : "";}).join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n\n";
+  if(tag === "ul" || tag === "ol"){
+    var out = "", idx = 0;
+    for(var c = node.firstChild; c; c = c.nextSibling){
+      if(c.nodeType === 1 && c.tagName.toLowerCase() === "li"){
+        out += (tag === "ol" ? (++idx)+". " : "- ")+inlineNodeToMd(c).trim()+"\n";
+      }
+    }
+    return out + "\n";
+  }
+  if(tag === "pre") return "```\n"+node.textContent.replace(/\n$/,"")+"\n```\n\n";
+  if(tag === "hr") return "---\n\n";
+  if(tag === "table"){
+    var rows = node.querySelectorAll("tr"), md = "";
+    rows.forEach(function(r, ri){
+      var cells = r.querySelectorAll("th,td");
+      md += "| "+Array.prototype.map.call(cells, function(c){return inlineNodeToMd(c).replace(/\|/g,"\\|").trim();}).join(" | ")+" |\n";
+      if(ri === 0 && cells.length) md += ("| "+Array(cells.length+1).join("--- | ")).trim()+"\n";
+    });
+    return md + "\n";
+  }
+  if(tag === "div" && node.getAttribute("align")){
+    return '<div align="'+node.getAttribute("align")+'">'+inlineNodeToMd(node).trim()+"</div>\n\n";
+  }
+  return childrenToMd(node);
+}
+function htmlToMd(html){
+  var doc = new DOMParser().parseFromString("<div id='md-root'>"+html+"</div>", "text/html");
+  var root = doc.getElementById("md-root");
+  var out = "";
+  for(var c = root.firstChild; c; c = c.nextSibling) out += nodeToMd(c);
+  return out.replace(/\n{3,}/g, "\n\n").trim();
+}
+function isSourceMode(){ return document.getElementById("source").style.display !== "none"; }
+function getEditorText(){
+  return isSourceMode() ? document.getElementById("source").value
+                        : htmlToMd(document.getElementById("editor").innerHTML);
+}
+function setEditorText(md){
+  md = String(md || "");
+  if(isSourceMode()) document.getElementById("source").value = md;
+  else document.getElementById("editor").innerHTML = mdToHtml(md);
+}
+function insertHtmlAtCaret(html){
+  var ed = document.getElementById("editor");
+  ed.focus();
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount){ ed.innerHTML += html; return; }
+  var range = sel.getRangeAt(0);
+  if(!ed.contains(range.commonAncestorContainer)){
+    range.selectNodeContents(ed); range.collapse(false);
+  }
+  range.deleteContents();
+  var frag = range.createContextualFragment(html), last = frag.lastChild;
+  range.insertNode(frag);
+  if(last){ range.setStartAfter(last); range.collapse(true); sel.removeAllRanges(); sel.addRange(range); }
+}
+function fmt(cmd){
+  var ed = document.getElementById("editor");
+  ed.focus();
+  if(cmd === "hr"){ insertHtmlAtCaret('<hr><p><br></p>'); return; }
+  if(cmd === "code"){ insertHtmlAtCaret('<code>代码</code>'); return; }
+  if(cmd === "quote") document.execCommand("formatBlock", false, "blockquote");
+  else if(["h1","h2","h3"].indexOf(cmd) >= 0) document.execCommand("formatBlock", false, cmd);
+  else if(cmd === "ul" || cmd === "ol") document.execCommand(cmd === "ul" ? "insertUnorderedList" : "insertOrderedList");
+  else document.execCommand(cmd);
+}
+function insertImageDialog(){
+  var urls = (S.images || []).map(function(im){ return im.name; });
+  var pick = prompt("输入配图文件名，或粘贴 /manual_image/ 路径：\n已导入配图：" +
+                    (urls.slice(0,15).join("、") || "（暂无）") + (urls.length>15?" …":""),
+                    urls[0] || "");
+  if(!pick) return;
+  pick = pick.trim();
+  var src = /^(https?:\/\/|\/manual_image\/)/i.test(pick) ? pick
+          : "/manual_image/" + pick.split("/").map(encodeURIComponent).join("/");
+  var alt = prompt("图片说明（可选，会进入设备端检索）：", "") || "";
+  insertHtmlAtCaret(imgFigure(alt, src, alt));
+}
+function toggleSource(){
+  var src = document.getElementById("source"), ed = document.getElementById("editor");
+  var bar = document.getElementById("wysiwyg-bar");
+  var toSource = src.style.display === "none";
+  if(toSource){
+    src.value = htmlToMd(ed.innerHTML);
+    src.style.display = "block"; ed.style.display = "none"; bar.style.display = "none";
+  } else {
+    ed.innerHTML = mdToHtml(src.value);
+    src.style.display = "none"; ed.style.display = "block"; bar.style.display = "flex";
+  }
+  document.getElementById("src-link").textContent = toSource ? "返回所见即所得" : "切换 Markdown 源码";
+}
+function wysiwygDictation(){
+  var btn = document.getElementById("wys-mic");
+  if(!_SpeechRec){ toast("当前浏览器不支持语音输入，请使用 Chrome / Edge", true); return; }
+  if(wysiwygDictation._rec){ wysiwygDictation._rec.stop(); return; }
+  var rec = new _SpeechRec();
+  rec.lang = "zh-CN"; rec.continuous = false; rec.interimResults = false;
+  wysiwygDictation._rec = rec;
+  btn.classList.add("recording"); btn.textContent = "⏹";
+  var got = "";
+  rec.onresult = function(ev){
+    for(var i=ev.resultIndex;i<ev.results.length;i++)
+      if(ev.results[i].isFinal) got += ev.results[i][0].transcript;
+  };
+  var reset = function(){ btn.classList.remove("recording"); btn.textContent="🎤"; wysiwygDictation._rec=null; };
+  rec.onend = function(){
+    if(got){
+      if(isSourceMode()) document.getElementById("source").value += got.trim();
+      else insertHtmlAtCaret("<p>"+escHtml(got.trim())+"</p>");
+    }
+    reset();
+  };
+  rec.onerror = function(ev){ toast("语音输入失败：" + ev.error, true); reset(); };
+  try{ rec.start(); }catch(e){ toast("无法启动语音输入：" + e, true); reset(); }
+}
+var IMG_EXT = /\.(png|jpe?g|webp|gif)$/i;
+var DOC_EXT = /\.(md|txt|text)$/i;
+var MAX_DOCS = 50, MAX_IMGS = 300;            // 单次导入上限，避免误选大目录时把页面拖死
+var MAX_IMG_BYTES = 8 * 1024 * 1024;          // 单张配图上限 8MB（服务端还会再校验）
+var MAX_DOC_BYTES = 8 * 1024 * 1024;          // 单份文档上限 8MB
+var _imp = {busy:false, cancel:false};
+function impTick(){ return new Promise(function(r){ setTimeout(r, 0); }); }
+function impShow(title, sub, frac){
+  document.getElementById("imp-mask").classList.add("show");
+  document.getElementById("imp-title").textContent = title || "正在处理导入…";
+  if (sub !== undefined) document.getElementById("imp-sub").textContent = sub;
+  document.getElementById("imp-fill").style.width =
+    Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) + "%";
+}
+function impHide(){ document.getElementById("imp-mask").classList.remove("show"); }
+function impCancel(){
+  if (!_imp.busy){ impHide(); return; }
+  _imp.cancel = true;
+  document.getElementById("imp-sub").textContent = "正在取消，等待当前步骤结束…";
+}
+// 文件对话框回调：先立刻拿走 FileList 并清空 input，再延后到对话框完全关闭后处理，
+// 避免「选完文件后对话框/页面卡死」以及同一批文件二次选择不触发 onchange。
+function onPick(input){
+  var arr = Array.from(input.files || []);
+  input.value = "";
+  if (!arr.length) return;
+  setTimeout(function(){ startImport(arr); }, 40);
+}
+function startImport(arr){
+  if (!arr || !arr.length) return;
+  if (_imp.busy){ toast("上一次导入还在处理中，请稍候或先点「取消导入」", true); return; }
+  importFiles(arr);
+}
+function blobB64(file){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(String(r.result).split(",")[1] || ""); };
+    r.onerror = function(){ rej(new Error("读取失败：" + file.name)); };
+    r.readAsDataURL(file);
+  });
+}
+function topFolder(rel){
+  var s = String(rel || "").replace(/\\/g, "/");
+  var i = s.indexOf("/");
+  return i > 0 ? s.slice(0, i) : "";
+}
+function safeManualName(raw){
+  var s = String(raw || "").trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+            .replace(/\s+/g, " ").replace(/^\.+|\.+$/g, "").trim();
+  if (s.length > 60) s = s.slice(0, 60).replace(/[ .]+$/g, "");
+  return s;
+}
+// 文件夹导入：说明书按顶层文件夹名称命名；同文件夹多份文档时首份用文件夹名，
+// 其余追加 _2、_3…；直接多选的散文件仍按原文件名。返回 {文件夹名: 主文档导入名}。
+function assignImportNames(docs){
+  var byFolder = {}, folderMain = {};
+  docs.forEach(function(d){
+    if (!d.folder) return;
+    (byFolder[d.folder] = byFolder[d.folder] || []).push(d);
+  });
+  Object.keys(byFolder).forEach(function(folder){
+    var list = byFolder[folder];
+    list.sort(function(a, b){
+      var ad = a.path.split("/").length, bd = b.path.split("/").length;
+      if (ad !== bd) return ad - bd;                    // 顶层文档优先作主文档
+      var f = folder.toLowerCase();
+      function rank(name){
+        var n = name.replace(/\.(txt|md|text)$/i, "").toLowerCase();
+        if (n === f) return 0;                          // 与文件夹同名
+        if (n === "readme" || n === "index") return 1;  // 常见主文档名
+        if (/(说明书|手册|指南|说明)/.test(n)) return 2; // 正文主文档
+        return 3;
+      }
+      var ar = rank(a.file.name), br = rank(b.file.name);
+      if (ar !== br) return ar - br;
+      return a.path.localeCompare(b.path);
+    });
+    var base = safeManualName(folder) || "说明书";
+    list.forEach(function(d, i){
+      d.importName = i === 0 ? base : safeManualName(base + "_" + (i + 1));
+    });
+    folderMain[folder] = list[0].importName;
+  });
+  docs.forEach(function(d){
+    if (!d.importName){
+      d.importName = safeManualName(
+        d.file.name.replace(/\.(txt|md|text)$/i, "")) ||
+        ("导入_" + new Date().toISOString().slice(0, 10));
+    }
+  });
+  return folderMain;
+}
+function rewriteMdLinks(txt, map){
+  var by = {};
+  Object.keys(map || {}).forEach(function(k){
+    var v = map[k]; if(!k || !v) return;
+    var norm = decodeURIComponent(String(k).replace(/\\/g, "/")).toLowerCase();
+    if(!by[norm]) by[norm] = v;
+    var base = norm.split("/").pop();
+    if(!by[base]) by[base] = v;
+  });
+  var missing = [];
+  var out = String(txt || "").replace(/\r\n?/g, "\n")
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, function(m, alt, url){
+      if(/^(https?:\/\/|\/manual_image\/|data:image\/)/i.test(url)) return m;
+      var norm = decodeURIComponent(url.replace(/\\/g, "/")).toLowerCase();
+      var saved = by[norm] || by[norm.split("/").pop()];
+      if(!saved){ missing.push(url); return m; }
+      return "![" + alt + "](/manual_image/" +
+        String(saved).split("/").map(encodeURIComponent).join("/") + ")";
+    });
+  return {text:out, missing:missing};
+}
+async function uploadImageBatches(packed, onProg){
+  var map = {}, skipped = 0, batches = [], cur = [], size = 0;
+  for (var i=0;i<packed.length;i++){
+    var p = packed[i], len = String(p.data || "").length;
+    if(cur.length >= 12 || (cur.length && size + len > 7 * 1024 * 1024)){
+      batches.push(cur); cur = []; size = 0;
+    }
+    cur.push(p); size += len;
+  }
+  if(cur.length) batches.push(cur);
+  var sent = 0;
+  if (onProg) onProg(0, batches.length, 0);
+  for (var j=0;j<batches.length;j++){
+    var r = await api("/api/manual/images", {images:batches[j]}, 180000);
+    Object.assign(map, r.map || {});
+    skipped += (r.skipped || []).length;
+    for (var q=0;q<batches[j].length;q++) sent += String(batches[j][q].data || "").length;
+    if (onProg) onProg(j + 1, batches.length, sent);
+  }
+  return {map:map, skipped:skipped, batches:batches.length};
+}
+async function importFiles(files){
+  if (!files || !files.length) return;
+  _imp.busy = true; _imp.cancel = false;
+  try{
+    var docs = [], imgs = [];
+    var skipBig = 0, skipOther = 0, skipHidden = 0, skipExtraImg = 0;
+    for (var i=0;i<files.length;i++){
+      var f = files[i];
+      var rel = String(f.webkitRelativePath || f.name).replace(/\\/g, "/");
+      if (/(^|\/)(\.[^/]+|node_modules|__pycache__)(\/|$)/.test(rel)){ skipHidden++; continue; }
+      if (DOC_EXT.test(f.name)){
+        if (f.size > MAX_DOC_BYTES || docs.length >= MAX_DOCS){ skipBig++; continue; }
+        docs.push({file:f, path:rel, folder:topFolder(rel)});
+      } else if (IMG_EXT.test(f.name)){
+        if (f.size > MAX_IMG_BYTES){ skipBig++; continue; }
+        if (imgs.length >= MAX_IMGS){ skipExtraImg++; continue; }
+        imgs.push({file:f, path:rel, folder:topFolder(rel)});
+      } else skipOther++;
+    }
+    if (!docs.length){
+      var why = "未找到 .md/.txt 说明书";
+      if (skipBig) why += "（有 " + skipBig + " 个文件超出大小/数量上限）";
+      toast(why + "：请连同 Markdown 一起选择图片，或用「导入文件夹」", true);
+      return;
+    }
+    // 文件夹导入以文件夹名称命名；配图按项目归入对应说明书文件夹
+    var folderMain = assignImportNames(docs);
+    var firstProject = docs[0].importName;
+    var packed = [], inlineIdx = 0, cancelled = false;
+    var totalUnits = docs.length + imgs.length + 1;
+    impShow("正在读取说明书…", "共 " + docs.length + " 份文档、" + imgs.length + " 张配图", 0);
+    await impTick();
+    // 内嵌 base64 图片抽成独立配图，避免撑爆单次请求
+    for (var k=0;k<docs.length;k++){
+      if (_imp.cancel){ cancelled = true; break; }
+      var df = docs[k].file;
+      impShow("正在读取说明书 " + (k+1) + "/" + docs.length, df.name, (k+1)/totalUnits);
+      try{
+        docs[k].txt = (await df.text()).replace(
+          /!\[([^\]]*)\]\((data:image\/[a-zA-Z0-9.+-]+;base64,[^)\s]+)\)/g,
+          function(m, alt, uri){
+            var mime = uri.slice(5, uri.indexOf(";"));
+            var ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp"
+                    : mime === "image/gif" ? "gif" : "png";
+            var key = "__inline__" + (++inlineIdx) + "__." + ext;
+            packed.push({path:key, name:key, data:uri.split(",")[1] || "",
+                         project:docs[k].importName});
+            return "![" + alt + "](" + key + ")";
+          });
+      }catch(e){ docs[k].txt = ""; }
+      await impTick();
+    }
+    for (var j=0;j<imgs.length && !cancelled;j++){
+      if (_imp.cancel){ cancelled = true; break; }
+      impShow("正在读取配图 " + (j+1) + "/" + imgs.length, imgs[j].path,
+              (docs.length + j + 1)/totalUnits);
+      try{ packed.push({path:imgs[j].path, name:imgs[j].file.name,
+                        data:await blobB64(imgs[j].file),
+                        project:folderMain[imgs[j].folder] || firstProject}); }catch(e){}
+      await impTick();
+    }
+    if (cancelled){ toast("已取消导入", true); return; }
+    var up = {map:{}, skipped:0, batches:0};
+    if (packed.length){
+      try{
+        up = await uploadImageBatches(packed, function(done, total, bytes){
+          impShow("正在上传配图（第 " + Math.min(done + 1, total) + "/" + total + " 批）",
+                  "已读取 " + packed.length + " 张配图，正在写入设备…",
+                  0.45 + 0.4 * (total ? done/total : 1));
+        });
+      }catch(e){
+        toast("配图上传失败：" + e.message, true);
+        return;
+      }
+    }
+    var ok = 0, fails = [], missingAll = [];
+    for (var n=0;n<docs.length;n++){
+      if (_imp.cancel){ cancelled = true; break; }
+      var d = docs[n], ff = d.file;
+      try{
+        var base = d.importName || ff.name.replace(/\.(txt|md|text)$/i, "");
+        impShow("正在写入说明书 " + (n+1) + "/" + docs.length, base,
+                0.85 + 0.15*(n+1)/docs.length);
+        if (S.manuals.some(function(m){return m.name===base;}) &&
+            !confirm("「"+base+"」已存在，导入将覆盖其正文，继续？")) continue;
+        var rw = rewriteMdLinks(d.txt || "", up.map);
+        missingAll = missingAll.concat(rw.missing);
+        var r = await api("/api/manual", {name:base, text:rw.text}, 60000);
+        ok++; sel = r.name;
+      }catch(e){ fails.push(ff.name + ": " + e.message); }
+      await impTick();
+    }
+    var skipNotes = [];
+    if (up.skipped) skipNotes.push(up.skipped + " 张图片被服务端跳过（过大、格式不符或损坏）");
+    if (skipBig) skipNotes.push(skipBig + " 个文件超出大小/数量上限未导入");
+    if (skipExtraImg) skipNotes.push(extraNote(skipExtraImg));
+    if (skipOther) skipNotes.push(skipOther + " 个非文档/图片文件已忽略");
+    if (skipHidden) skipNotes.push(skipHidden + " 个隐藏/依赖目录文件已忽略");
+    if (ok){
+      var msg = "已导入 " + ok + " 本说明书" +
+                (up.map && Object.keys(up.map).length ? "（含 " + packed.length + " 张配图，分 " + up.batches + " 批）" : "");
+      if (missingAll.length) msg += " · " + missingAll.length + " 处图片未匹配到文件";
+      if (skipNotes.length) msg += "；" + skipNotes.join("；");
+      if (cancelled) msg += "；其余已取消";
+      toast(msg, missingAll.length > 0 || skipNotes.length > 0);
+      if (fails.length) toast("部分导入失败：" + fails.join("；"), true);
+      try{
+        await loadState(); if (sel) openManual(sel);
+      }catch(e){ toast("已写入设备，但刷新列表失败：" + e.message + "（可手动点刷新）", true); }
+    } else {
+      if (skipNotes.length) toast(skipNotes.join("；"), true);
+      if (fails.length) toast("导入失败：" + fails.join("；"), true);
+      if (cancelled) toast("已取消导入（已完成的步骤保留）", true);
+      if (!cancelled && !fails.length && !skipNotes.length)
+        toast("未导入任何说明书（全部被跳过）", true);
+    }
+  }finally{
+    _imp.busy = false; _imp.cancel = false;
+    impHide();
+  }
+}
+function extraNote(n){ return "超过 " + MAX_IMGS + " 张上限，另有 " + n + " 张配图未导入"; }
+// 拖拽整个文件夹时递归展开子目录，保留相对路径
+function readEntry(entry, prefix, out){
+  return new Promise(function(res){
+    if (entry.isFile){
+      entry.file(function(f){
+        try{ Object.defineProperty(f, "webkitRelativePath", {value:prefix + f.name}); }catch(e){}
+        out.push(f); res();
+      }, function(){ res(); });
+    } else if (entry.isDirectory){
+      var reader = entry.createReader(), entries = [];
+      function batch(){
+        reader.readEntries(function(list){
+          if (!list.length){
+            Promise.all(entries.map(function(e){ return readEntry(e, prefix + entry.name + "/", out); }))
+              .then(function(){ res(); });
+          } else { entries = entries.concat(Array.from(list)); batch(); }
+        }, function(){ res(); });
+      }
+      batch();
+    } else res();
+  });
+}
+async function saveKey(){
+  var k = document.getElementById("key-in").value.trim();
+  if (!k){ toast("请先粘贴 API Key", true); return; }
+  try{
+    var d = await api("/api/key", {key:k});
+    document.getElementById("key-in").value = "";
+    toast("Key 已保存：" + d.key + " · 权限 " + d.perm);
+    await loadState();
+  }catch(e){ toast(e.message, true); }
+}
+async function clearKey(){
+  if (!confirm("确定清除设备上保存的 API Key？清除后 AI 功能将进入离线检索模式。")) return;
+  try{ await api("/api/key/clear", {}); toast("已清除 API Key"); await loadState(); }
+  catch(e){ toast(e.message, true); }
+}
+async function runDiag(){
+  var pre = document.getElementById("diag");
+  pre.style.display = "block"; pre.textContent = "自检中…";
+  try{
+    var d = await api("/api/diag");
+    var a = d.api || {}, di = d.device || {};
+    var lines = [
+      a.ok ? "✓ 模型可见" : "✗ 自检失败：" + (a.error || ""),
+      "Key " + (a.key_hint || "-") + " · " + (a.chat_model || "-"),
+      "SN " + (di.sn_mask || "-") + " · 连接 " + (di.conn || "-") + " · 系统 " + (di.ota || di.ver || "-"),
+      "X-Request-Id: " + (d.request_id || "-"),
+      a.ok ? "" : "建议：" + (a.suggestion || "")
+    ];
+    pre.textContent = lines.filter(Boolean).join("\n");
+  }catch(e){ pre.textContent = "自检请求失败：" + e.message; }
+}
+// 拖拽导入
+var drop = document.getElementById("drop");
+["dragenter","dragover"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+});
+drop.addEventListener("drop", function(e){
+  if (_imp.busy){ toast("上一次导入还在处理中，请稍候", true); return; }
+  var items = e.dataTransfer.items;
+  if (items && items.length && items[0].webkitGetAsEntry){
+    var out = [];
+    Promise.all(Array.from(items).map(function(it){
+      var en = it.webkitGetAsEntry();
+      return en ? readEntry(en, "", out) : Promise.resolve();
+    })).then(function(){ startImport(out); });
+  } else startImport(Array.from(e.dataTransfer.files || []));
+});
+
+setupPhotoDrop();
+loadState();
+</script>
+</body>
+</html>
